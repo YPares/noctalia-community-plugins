@@ -1,6 +1,6 @@
 id = "tphilippot/git_companion"
 name = "Git Companion"
-version = "2.1.0"
+version = "2.2.0"
 plugin_api = 43
 author = "thomas-philippot"
 license = "MIT"
@@ -102,6 +102,16 @@ label_key = "settings.count_reviews_with_prs.label"
 description_key = "settings.count_reviews_with_prs.description"
 default = false
 visible_when = { key = "show_reviews", values = ["true"] }
+
+# Gitea has no mention reason on its notification threads, so the Mentions tab
+# never shows there.
+[[setting]]
+key = "show_mentions"
+type = "bool"
+label_key = "settings.show_mentions.label"
+description_key = "settings.show_mentions.description"
+default = true
+visible_when = { key = "platform", values = ["gitlab", "github"] }
 
 # Gitea has no deployments API, so the Deploys tab never shows there.
 [[setting]]

@@ -8,9 +8,11 @@ local snapshot = {
   prs = noctalia.state.get("prs") or {},
   issues = noctalia.state.get("issues") or {},
   reviews = noctalia.state.get("reviews") or {},
+  mentions = noctalia.state.get("mentions") or {},
   prsCount = noctalia.state.get("prs_count") or 0,
   issuesCount = noctalia.state.get("issues_count") or 0,
   reviewsCount = noctalia.state.get("reviews_count") or 0,
+  mentionsCount = noctalia.state.get("mentions_count") or 0,
   updatedAt = noctalia.state.get("last_update") or "",
   status = noctalia.state.get("status") or "ok",
   username = noctalia.state.get("username") or "",
@@ -26,6 +28,7 @@ local render
 
 local status = require("./status.luau")
 local deploys = require("./deploys.luau")
+local mentions = require("./mentions.luau")
 
 local function tr(key, args) return noctalia.tr("panel." .. key, args) end
 
@@ -45,16 +48,20 @@ local TABS = {
   { id = "prs", setting = "show_prs", glyph = "git-pull-request" },
   { id = "issues", setting = "show_issues", glyph = "circle-dot" },
   { id = "reviews", setting = "show_reviews", glyph = "eye" },
+  { id = "mentions", setting = "show_mentions", glyph = "at" },
   -- No setting: shown when there is a repository to follow (see deploys.luau).
   { id = "deploys", glyph = "rocket" },
 }
 
 local function visibleTabs()
+  local platform = noctalia.getConfig("platform") or "github"
   local shown = {}
   for _, tab in ipairs(TABS) do
     local visible
     if tab.id == "deploys" then
-      visible = deploys.enabled(noctalia.getConfig("platform") or "github")
+      visible = deploys.enabled(platform)
+    elseif tab.id == "mentions" then
+      visible = mentions.enabled(platform)
     else
       visible = noctalia.getConfig(tab.setting) ~= false
     end
@@ -407,7 +414,12 @@ local function requestLabel()
   return platform() == "gitlab" and tr("merge_requests") or tr("pull_requests")
 end
 
-local TAB_COUNT = { prs = "prsCount", issues = "issuesCount", reviews = "reviewsCount" }
+local TAB_COUNT = {
+  prs = "prsCount",
+  issues = "issuesCount",
+  reviews = "reviewsCount",
+  mentions = "mentionsCount",
+}
 
 -- Only the PR/MR label depends on the platform, so labels stay per-tab. The
 -- count lives in the label: a button holds text and a glyph, nothing else.
@@ -416,6 +428,8 @@ local function tabLabel(tab)
     return tr("tab_prs", { label = requestLabel(), count = snapshot.prsCount })
   elseif tab.id == "issues" then
     return tr("tab_issues", { count = snapshot.issuesCount })
+  elseif tab.id == "mentions" then
+    return tr("tab_mentions", { count = snapshot.mentionsCount })
   elseif tab.id == "deploys" then
     return tr("tab_deploys")
   end
@@ -432,6 +446,7 @@ local TAB_ACTIONS = {
   prs = "onTabPrs",
   issues = "onTabIssues",
   reviews = "onTabReviews",
+  mentions = "onTabMentions",
   deploys = "onTabDeploys",
 }
 
@@ -581,6 +596,7 @@ end
 function onTabPrs() switchTab("prs") end
 function onTabIssues() switchTab("issues") end
 function onTabReviews() switchTab("reviews") end
+function onTabMentions() switchTab("mentions") end
 function onTabDeploys() switchTab("deploys") end
 
 function onCloseClicked() panel.close() end
@@ -600,9 +616,11 @@ end
 noctalia.state.watch("prs", function(value) snapshot.prs = value or {}; render() end)
 noctalia.state.watch("issues", function(value) snapshot.issues = value or {}; render() end)
 noctalia.state.watch("reviews", function(value) snapshot.reviews = value or {}; render() end)
+noctalia.state.watch("mentions", function(value) snapshot.mentions = value or {}; render() end)
 noctalia.state.watch("prs_count", function(value) snapshot.prsCount = value or 0; render() end)
 noctalia.state.watch("issues_count", function(value) snapshot.issuesCount = value or 0; render() end)
 noctalia.state.watch("reviews_count", function(value) snapshot.reviewsCount = value or 0; render() end)
+noctalia.state.watch("mentions_count", function(value) snapshot.mentionsCount = value or 0; render() end)
 noctalia.state.watch("last_update", function(value) snapshot.updatedAt = value or ""; render() end)
 noctalia.state.watch("status", function(value) snapshot.status = value or "ok"; render() end)
 noctalia.state.watch("username", function(value) snapshot.username = value or ""; render() end)

@@ -52,11 +52,17 @@ plugin name and, under it, the platform glyph with your username and scope
 **close** button. A footer gives the time of the last update
 and the refresh interval.
 
-Up to three tabs follow, with their count in the label:
+Up to five tabs follow, with their count in the label:
 
 - **Pull requests / Merge requests** — the ones you authored.
 - **Issues** — the ones assigned to you.
 - **Reviews** — open, unmerged PR/MRs waiting on your review.
+- **Mentions** (GitHub and GitLab) — unread notifications where you were
+  mentioned (GitHub `mention`, GitLab `mentioned`/`directly_addressed`) or a
+  team/group you belong to was mentioned (GitHub `team_mention`, GitLab group
+  mentions). It follows the same `repo`/`group` scope. Reading a GitHub
+  notification or marking a GitLab to-do done removes it on the next refresh.
+  Gitea notification threads carry no reason, so the tab is hidden there.
 - **Deploys** (GitLab and GitHub) — for each followed repository, the last
   successful deployment of each environment: the version (tag or branch) and
   its date and time. Environments that never deployed successfully are left
@@ -66,7 +72,7 @@ Up to three tabs follow, with their count in the label:
 
 `tab_style` sets how the tabs read: **Simple** (name and count), **Full** (the
 same with the tab glyph) or **Compact** (glyph and count, the name as a tooltip;
-handy with four tabs).
+handy with five tabs).
 
 Each row shows a status chip, the title, the status in words with the
 reference, and the branch badge of its target branch. Your own PR/MRs are
@@ -105,6 +111,7 @@ it targets, so a merge request into `develop` reads differently from one into
 | `show_prs` | `bool` | `true` | Show the PRs/MRs tab. |
 | `show_issues` | `bool` | `true` | Show the Issues tab. |
 | `show_reviews` | `bool` | `true` | Show the Code Review tab. |
+| `show_mentions` | `bool` | `true` | Show the Mentions tab. GitHub and GitLab only (hidden on Gitea). |
 | `count_reviews_with_prs` | `bool` | `false` | Add the review count to the PR/MR number in the bar. Hidden while `show_reviews` is off. |
 | `show_deploys` | `bool` | `true` | Show the Deploys tab. GitHub and GitLab only. |
 | `deploy_repos` | `string_list` | `[]` | Repositories of the Deploys tab: `owner/repo` (GitHub) or the project path (GitLab). Empty uses `repo`; with neither, the tab is hidden. Hidden while `show_deploys` is off. |
@@ -195,14 +202,18 @@ fetch completes.
   scoped by your `repo` or `group` setting, one call per visible tab, so hiding
   a tab removes its request:
   - GitLab: `glab mr list` (`--author=@me`, `--reviewer=@me`) and `glab issue list`;
-    merge requests carry their status and target branch.
+    merge requests carry their status and target branch. The Mentions tab adds
+    `glab api todos` for pending to-dos (`mentioned`, `directly_addressed`).
   - GitHub: one `gh api graphql` search per pull request tab (`author:@me`,
     `review-requested:@me`), which returns the merge state, review decision,
     checks and target branch of every pull request at once; issues use
-    `gh search issues --assignee=@me`.
+    `gh search issues --assignee=@me`. The Mentions tab uses
+    `gh api notifications` (unread notifications, filtered to `mention` and
+    `team_mention`).
   - Gitea: `gt search pr` / `gt search issue`, then, for the pull request tabs,
     one `gt pr list` per repository found in the results to read mergeability,
-    review decision and target branch.
+    review decision and target branch. Notification threads carry no reason, so
+    there is no Mentions tab.
 
   The Deploys tab adds one `glab api graphql` call per GitLab project, or two
   `gh api graphql` calls per GitHub repository (the environments, then their

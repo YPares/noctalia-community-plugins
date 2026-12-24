@@ -21,6 +21,7 @@ local status = require("./status.luau")
 local github = require("./github.luau")
 local gitea = require("./gitea.luau")
 local deploys = require("./deploys.luau")
+local mentions = require("./mentions.luau")
 
 local bin = PLATFORM_BIN[platform] or PLATFORM_BIN.github
 
@@ -299,6 +300,26 @@ local function fetchEnabledLists()
     else
       clearList(entry.kind)
     end
+  end
+
+  -- Mentions come from the notification APIs (see mentions.luau), not from the
+  -- item searches above. The tab is hidden and emptied on Gitea, whose
+  -- notification threads expose no mention reason.
+  if mentions.enabled(platform) then
+    mentions.fetch(platform, { repo = repo, group = group }, function(list, err)
+      if err then
+        noctalia.log("[Git Companion] mentions fetch failed: " .. err)
+        noctalia.state.set("error_detail", errorLine(err))
+        return
+      end
+      local items = list or {}
+      noctalia.state.set("mentions", items)
+      noctalia.state.set("mentions_count", #items)
+      noctalia.state.set("last_update", noctalia.formatTime("%H:%M:%S"))
+    end)
+  else
+    noctalia.state.set("mentions", {})
+    noctalia.state.set("mentions_count", 0)
   end
 
   -- The Deploys tab exists only on GitLab and GitHub with a repository to

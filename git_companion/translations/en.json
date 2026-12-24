@@ -7,6 +7,8 @@
     "empty_deploys_title": "No deployment yet",
     "empty_issues_body": "No open issue is assigned to you.",
     "empty_issues_title": "No issues",
+    "empty_mentions_body": "No notification mentions you or a team you belong to.",
+    "empty_mentions_title": "No mentions",
     "empty_prs_body": "You have no open pull or merge request.",
     "empty_prs_title": "Nothing open",
     "empty_reviews_body": "No pull or merge request is waiting for your review.",
@@ -64,8 +66,10 @@
     "showing_from": "Showing the list from {time}.",
     "tab_deploys": "Deploys",
     "tab_issues": "Issues ({count})",
+    "tab_mentions": "Mentions ({count})",
     "tab_name_deploys": "Deploys",
     "tab_name_issues": "Issues",
+    "tab_name_mentions": "Mentions",
     "tab_name_reviews": "Reviews",
     "tab_prs": "{label} ({count})",
     "tab_reviews": "Code Review ({count})",
@@ -175,6 +179,10 @@
     "show_issues": {
       "description": "Show the tab listing the issues assigned to you.",
       "label": "Show Issues tab"
+    },
+    "show_mentions": {
+      "description": "Show the tab listing notifications where you or a team you belong to are mentioned. GitHub and GitLab only.",
+      "label": "Show Mentions tab"
     },
     "show_prs": {
       "description": "Show the tab listing the pull/merge requests you authored.",
